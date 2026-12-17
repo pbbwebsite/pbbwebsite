@@ -125,6 +125,24 @@
     if (!form || form.dataset.bound) return;
     form.dataset.bound = '1';
 
+    // QR publik selalu mengarah ke URL produksi resmi, bukan URL preview.
+    const qrCanvas = root.querySelector('#regQrCanvas');
+    const qrTarget = 'https://persatuanboxingbogorr.netlify.app/contact.html#registrasi';
+    const qrOpen = root.querySelector('#regQrOpen');
+    if (qrOpen) qrOpen.href = qrTarget;
+    if (qrCanvas && window.QRCode && typeof window.QRCode.toCanvas === 'function') {
+      window.QRCode.toCanvas(qrCanvas, qrTarget, { width: 240, margin: 2, errorCorrectionLevel: 'M' }).catch(() => {
+        const card = root.querySelector('#regQrCard'); if (card) card.hidden = true;
+      });
+    } else if (qrCanvas) {
+      const card = root.querySelector('#regQrCard'); if (card) card.hidden = true;
+    }
+    const qrDownload = root.querySelector('#regQrDownload');
+    if (qrDownload && qrCanvas) qrDownload.addEventListener('click', () => {
+      const link = document.createElement('a'); link.download = 'QR-Pendaftaran-PBB.png';
+      link.href = qrCanvas.toDataURL('image/png'); link.click();
+    });
+
     let cfg = Object.assign({}, DEFAULTS);
     const status = root.querySelector('#regStatus');
     const done = root.querySelector('#regDone');
@@ -255,7 +273,7 @@
       if (status) status.classList.remove('visible');
       form.dataset.submitting = '1';
       if (submit) { submit.disabled = true; submit.setAttribute('aria-busy', 'true'); const t = submit.querySelector('.t'); if (t) t.textContent = 'Mengirim…'; }
-      const d = collect(), ref = makeRef();
+      const d = collect(); let ref = makeRef();
       let saved = false;
       try {
         const res = await fetch('/.netlify/functions/register', {
@@ -264,6 +282,7 @@
         });
         const body = await res.json().catch(() => ({}));
         saved = res.ok && body.ok === true;
+        if (saved && /^PBB-[A-Z0-9]{6}(?:[A-Z0-9]{2})?$/.test(body.ref || '')) ref = body.ref;
       } catch (err) { saved = false; }
       finally {
         delete form.dataset.submitting;

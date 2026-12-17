@@ -33,6 +33,13 @@
         <p>QRIS a.n. PERSATUAN BOXING BOGOR · bisa dipindai dari GoPay maupun e-wallet/m-banking lain</p>
       </details>
     </article>
+  <article class="reg-card" id="regQrCard" aria-labelledby="regQrTitle">
+    <h2 id="regQrTitle">QR pendaftaran</h2>
+    <p>Pindai kode ini untuk membuka formulir pendaftaran PBB Boxing Series.</p>
+    <canvas id="regQrCanvas" width="240" height="240" aria-label="QR code menuju formulir pendaftaran"></canvas>
+    <p><a id="regQrOpen" href="https://persatuanboxingbogorr.netlify.app/contact.html#registrasi">Buka formulir pendaftaran</a></p>
+    <button type="button" id="regQrDownload">Unduh QR Code</button>
+  </article>
   </aside>
 
   <div class="reg-main">
@@ -81,4 +88,23 @@
     <section class="reg-form reg-done" id="regDone" aria-live="polite" tabindex="-1"></section>
   </div>
 </section>
-</main><footer class="site-footer"><a class="brand" href="index.html"><span class="brand-mark">PBB<span>.</span></span><span class="brand-name">PERSATUAN BOXING BOGOR</span></a><p data-cms="footerText">DIBANGUN DENGAN DISIPLIN. DIPERSATUKAN OLEH RONDE.</p><div class="footer-links"><a data-cms="foot_about" href="about.html">Tentang</a><a data-cms="foot_programs" href="programs.html">Program</a><a data-cms="foot_schedule" href="schedule.html" data-cursor-label="LIHAT JADWAL">Jadwal</a><a data-cms="foot_competitions" href="competitions.html">Event</a><a data-cms="foot_gallery" href="gallery.html">Galeri</a><a data-cms="foot_contact" href="contact.html">Kontak</a></div><small>© <span class="year"></span> PERSATUAN BOXING BOGOR. LATIH DENGAN CERDAS. TETAP RENDAH HATI.</small></footer><script defer src="assets/js/content.js"></script><script defer src="https://cdn.jsdelivr.net/npm/@barba/core@2.10.3/dist/barba.umd.js"></script><script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script><script defer src="assets/js/app.js"></script><script defer src="assets/js/cms-bind.js"></script><script defer src="assets/js/motion-plus.js"></script><script defer src="assets/js/register.js"></script></body></html>
+<section class="section-pad" id="cek-status" aria-labelledby="regLookupTitle">
+  <article class="reg-card reg-status-lookup">
+    <div class="section-kicker">PESERTA TERDAFTAR</div>
+    <h2 id="regLookupTitle">CEK STATUS<br><em>PENDAFTARAN.</em></h2>
+    <p>Masukkan kode pendaftaran dan nomor WhatsApp yang sama dengan data saat mendaftar.</p>
+    <form id="regLookupForm" class="reg-grid" novalidate>
+      <label class="reg-field wide"><span class="lbl">Kode pendaftaran</span>
+        <input name="code" type="text" maxlength="12" placeholder="PBB-AB12CD34" autocomplete="off" required>
+      </label>
+      <label class="reg-field wide"><span class="lbl">Nomor WhatsApp terdaftar</span>
+        <input name="whatsapp" type="tel" inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx" autocomplete="tel" required>
+      </label>
+      <div class="wide"><button class="btn btn-accent" type="submit" id="regLookupSubmit">Periksa status ↗</button></div>
+    </form>
+    <p id="regLookupMessage" class="reg-status" role="status" aria-live="polite" hidden></p>
+    <div id="regLookupResult" class="reg-lookup-result" aria-live="polite" hidden></div>
+    <p class="reg-hint">Demi keamanan, status hanya dapat dibuka dengan kombinasi kode pendaftaran dan nomor WhatsApp yang terdaftar. NIK tidak ditampilkan.</p>
+  </article>
+</section>
+</main><footer class="site-footer"><a class="brand" href="index.html"><span class="brand-mark">PBB<span>.</span></span><span class="brand-name">PERSATUAN BOXING BOGOR</span></a><p data-cms="footerText">DIBANGUN DENGAN DISIPLIN. DIPERSATUKAN OLEH RONDE.</p><div class="footer-links"><a data-cms="foot_about" href="about.html">Tentang</a><a data-cms="foot_programs" href="programs.html">Program</a><a data-cms="foot_schedule" href="schedule.html" data-cursor-label="LIHAT JADWAL">Jadwal</a><a data-cms="foot_competitions" href="competitions.html">Event</a><a data-cms="foot_gallery" href="gallery.html">Galeri</a><a data-cms="foot_contact" href="contact.html">Kontak</a></div><small>© <span class="year"></span> PERSATUAN BOXING BOGOR. LATIH DENGAN CERDAS. TETAP RENDAH HATI.</small></footer><script defer src="assets/js/content.js"></script><script defer src="https://cdn.jsdelivr.net/npm/@barba/core@2.10.3/dist/barba.umd.js"></script><script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script><script defer src="assets/js/app.js"></script><script defer src="assets/js/cms-bind.js"></script><script defer src="assets/js/motion-plus.js"></script><script defer src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script><script defer src="assets/js/register.js"></script><script defer src="assets/js/registration-status.js"></script></body></html>

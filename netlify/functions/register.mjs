@@ -20,14 +20,11 @@ const sameOrigin = event => {
   const host = event.headers?.host || event.headers?.['x-forwarded-host'];
   try { return new URL(origin).host === host; } catch { return false; }
 };
-const registrationCode = value => /^PBB-[A-Z0-9]{6}$/.test(value || '')
-  ? value
-  : 'PBB-' + randomBytes(4).toString('hex').slice(0, 6).toUpperCase();
+const registrationCode = () => 'PBB-' + randomBytes(4).toString('hex').toUpperCase();
 
 export function validate(x) {
   const d = {
     name: clean(x.name, 100),
-    ref: clean(x.ref, 16),
     nik: digits(x.nik),
     category: clean(x.category, 60),
     origin: clean(x.origin, 120),
@@ -40,7 +37,6 @@ export function validate(x) {
   const w = Number(d.weight), problems = [];
   if (!/^[\p{L}][\p{L}\s.'’-]{2,99}$/u.test(d.name)) problems.push('nama');
   if (!/^\d{16}$/.test(d.nik)) problems.push('NIK');
-  if (!/^PBB-[A-Z0-9]{6}$/.test(d.ref)) problems.push('kode');
   if (!d.category) problems.push('kategori');
   if (d.origin.length < 2) problems.push('asal');
   if (!(Number.isFinite(w) && w >= 25 && w <= 200)) problems.push('berat badan');
@@ -49,6 +45,35 @@ export function validate(x) {
   if (d.city.length < 2) problems.push('kota');
   if (d.record.length < 2) problems.push('rekor bertanding');
   return { d, problems };
+}
+
+async function loadRegistrationConfig() {
+  // Read the content bundled with this Netlify deploy; browser-supplied event
+  // names, dates and fees are informational only and are never authoritative.
+  const deployUrl = process.env.DEPLOY_URL || process.env.URL;
+  if (!deployUrl) throw new Error('REGISTRATION_CONFIG_UNAVAILABLE');
+  let parsed;
+  try {
+    const response = await fetch(new URL('/data/content.json', deployUrl), {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) throw new Error('CONFIG_FETCH_FAILED');
+    parsed = await response.json();
+  } catch {
+    throw new Error('REGISTRATION_CONFIG_UNAVAILABLE');
+  }
+  const site = parsed?.site;
+  if (!site || site.regOpen !== true) throw new Error('REGISTRATION_CLOSED');
+  const title = clean(site.regTitle, 120);
+  const date = clean(site.regDate, 10);
+  const fee = Number(String(site.regFee ?? '').replace(/[^0-9]/g, ''));
+  const categories = String(site.regCategories ?? '').split(/\r?\n/).map(v => clean(v, 60)).filter(Boolean);
+  if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !Number.isSafeInteger(fee) || fee <= 0 || fee >= 50000000 || !categories.length) {
+    throw new Error('REGISTRATION_CONFIG_INVALID');
+  }
+  return { title, date, fee, categories };
 }
 
 async function supabaseInsert(row) {
@@ -92,6 +117,9 @@ async function updateEmailStatus(id, status, deliveryId = null, errorCode = null
 }
 
 async function sendNotification(d, code, eventName, eventDate, fee) {
+  const dateLabel = /^\d{4}-\d{2}-\d{2}$/.test(String(eventDate || ''))
+    ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${eventDate}T00:00:00Z`))
+    : clean(eventDate, 40) || 'Belum ditentukan';
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.REGISTRATION_EMAIL_FROM;
   const to = process.env.REGISTRATION_EMAIL_TO || 'acapa9780@gmail.com';
@@ -106,7 +134,7 @@ async function sendNotification(d, code, eventName, eventDate, fee) {
   const html = `<h2>Pendaftaran baru Persatuan Boxing Bogor</h2>
 <p><b>Kode pendaftaran:</b> ${code}</p>
 <p><b>Event:</b> ${safe(eventName)}</p>
-<p><b>Tanggal:</b> ${safe(eventDate)}</p>
+<p><b>Tanggal:</b> ${safe(dateLabel)}</p>
 <hr>
 <p><b>Nama:</b> ${safe(d.name)}</p>
 <p><b>NIK:</b> disimpan aman di dashboard/database (tidak dikirim melalui email)</p>
@@ -146,10 +174,19 @@ export async function handler(event) {
   if (current.count >= 6) { current.until = now + 10 * 60 * 1000; current.count = 0; }
   attempts.set(ip, current);
 
-  const code = registrationCode(clean(x.ref, 16));
-  const fee = Number.isSafeInteger(Number(x.fee)) && Number(x.fee) > 0 && Number(x.fee) < 50000000 ? Number(x.fee) : 0;
-  const eventName = clean(x.event, 120) || 'PBB Boxing Series';
-  const eventDate = /^\d{4}-\d{2}-\d{2}$/.test(clean(x.eventDate, 10)) ? clean(x.eventDate, 10) : null;
+  let config;
+  try {
+    config = await loadRegistrationConfig();
+  } catch (error) {
+    if (error.message === 'REGISTRATION_CLOSED') return reply(403, { error: 'Pendaftaran sedang ditutup.' });
+    return reply(503, { error: 'Konfigurasi pendaftaran belum tersedia. Silakan hubungi panitia.' });
+  }
+  if (!config.categories.includes(d.category)) {
+    return reply(400, { error: 'Kategori pendaftaran tidak sesuai dengan pilihan event yang aktif.' });
+  }
+
+  const code = registrationCode();
+  const { fee, title: eventName, date: eventDate } = config;
   let inserted;
   try {
     inserted = await supabaseInsert({
