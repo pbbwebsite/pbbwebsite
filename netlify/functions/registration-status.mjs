@@ -35,7 +35,7 @@ export async function handler(event) {
   try { input = JSON.parse(event.body || '{}'); } catch { return reply(400, { error: 'Format permintaan tidak valid.' }); }
   const registrationCode = clean(input.code, 16).toUpperCase();
   const whatsapp = normalizePhone(input.whatsapp);
-  if (!/^PBB-[A-Z0-9]{6}$/.test(registrationCode) || !/^(?:08[0-9]{7,12}|628[0-9]{7,12})$/.test(whatsapp)) {
+  if (!/^PBB-[A-Z0-9]{6}(?:[A-Z0-9]{2})?$/.test(registrationCode) || !/^(?:08[0-9]{7,12}|628[0-9]{7,12})$/.test(whatsapp)) {
     return reply(400, { error: 'Masukkan kode pendaftaran dan nomor WhatsApp yang valid.' });
   }
 
