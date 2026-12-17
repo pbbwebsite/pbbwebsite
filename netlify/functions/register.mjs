@@ -20,7 +20,7 @@ const sameOrigin = event => {
   const host = event.headers?.host || event.headers?.['x-forwarded-host'];
   try { return new URL(origin).host === host; } catch { return false; }
 };
-const registrationCode = () => 'PBB-' + randomBytes(4).toString('hex').slice(0, 6).toUpperCase();
+const registrationCode = () => 'PBB-' + randomBytes(4).toString('hex').toUpperCase();
 
 export function validate(x) {
   const d = {
