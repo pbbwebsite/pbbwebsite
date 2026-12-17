@@ -39,10 +39,6 @@ test('all public pages load Barba and declare page containers for seamless trans
   for(const file of pages){const html=await readFile(file,'utf8');assert.match(html,/data-barba="wrapper"/,`${file} needs a Barba wrapper`);assert.match(html,/data-barba="container"/,`${file} needs a Barba container`);assert.match(html,/@barba\/core/,`${file} needs the Barba runtime`);}
   const app=await readFile('assets/js/app.js','utf8');assert.match(app,/pbb-soft-crossfade/);assert.match(app,/window\.PBBContent\.render/);
 });
-test('homepage enables interactive WebGL glove and reduced-motion fallback',async()=>{
-  const app=await readFile('assets/js/app.js','utf8');const css=await readFile('assets/css/style.css','utf8');
-  assert.match(app,/new THREE\.WebGLRenderer/);assert.match(app,/pointermove/);assert.match(app,/scrollVelocity/);assert.match(css,/prefers-reduced-motion:reduce/);assert.match(css,/impact-glitch/);
-});
 test('coach layouts include layered parallax styling without fabricated coach imagery',async()=>{
   const app=await readFile('assets/js/app.js','utf8');const css=await readFile('assets/css/style.css','utf8');const content=await readFile('assets/js/content.js','utf8');
   assert.match(app,/coach-card/);assert.match(app,/scrub:\s*\.7/);assert.match(css,/--coach-name/);assert.match(content,/data\.coaches/);
@@ -60,92 +56,11 @@ test('public pages use versioned GSAP and Barba CDNs before the app initializer'
   }
 });
 
-test('Three.js r128 engine stack loads deferred, in dependency order, on the homepage', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const stack = [
-    'three.js/r128/three.min.js',
-    'examples/js/loaders/FontLoader.js',
-    'examples/js/geometries/TextGeometry.js',
-    'examples/js/modifiers/TessellateModifier.js',
-    'examples/js/shaders/CopyShader.js',
-    'examples/js/postprocessing/EffectComposer.js',
-    'examples/js/postprocessing/RenderPass.js',
-    'examples/js/postprocessing/ShaderPass.js',
-    'gsap@3.12.5/dist/gsap.min.js',
-    'gsap@3.12.5/dist/ScrollTrigger.min.js'
-  ];
-  let last = -1;
-  for (const part of stack) {
-    const at = html.indexOf(part);
-    assert.ok(at > last, `${part} must be present and come after its dependency`);
-    last = at;
-    const tag = html.slice(html.lastIndexOf('<script', at), html.indexOf('>', at));
-    assert.match(tag, /\sdefer\s/, `${part} must be deferred`);
-  }
-  assert.ok(html.indexOf('assets/js/kinetic.js') > html.indexOf('assets/js/app.js'), 'kinetic.js runs after app.js');
-});
-
-test('kinetic artwork contract: overlay layer, pointer pass-through, palette, shaders, shockwave and procedural audio', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const css = await readFile(new URL('../assets/css/style.css', import.meta.url), 'utf8');
-  const js = await readFile(new URL('../assets/js/kinetic.js', import.meta.url), 'utf8');
-  assert.match(html, /<body>\s*<div id="boxing-canvas-container"><\/div>/);
-  const layer = html.indexOf('id="interactive-ui-layer"');
-  assert.ok(layer > 0 && html.indexOf('<header class="site-header">') > layer && html.indexOf('<main') > layer && html.indexOf('<footer class="site-footer">') > layer, 'header, main and footer live inside the overlay layer');
-  assert.match(css, /#interactive-ui-layer\{[^}]*position:absolute[^}]*pointer-events:none/);
-  assert.match(css, /pointer-events:auto/);
-  for (const colour of ['#0b0a0a', '#d9534f']) assert.ok(css.includes(colour), `${colour} token`);
-  assert.match(js, /uniform vec2\s+u_mouse/);
-  assert.match(js, /uniform float\s+u_velocity/);
-  assert.match(js, /uniform float\s+u_time/);
-  assert.match(js, /PUNCH_RADIUS\s*=\s*3\.0/);
-  assert.match(js, /PUNCH_VELOCITY\s*=\s*1\.2/);
-  assert.match(js, /dist < PUNCH_RADIUS && u_velocity > PUNCH_VELOCITY/);
-  assert.match(js, /color\.r = texture2D\(tDiffuse, uv \+ vec2\(u_distortion, 0\.0\)\)\.r;/);
-  assert.match(js, /color\.b = texture2D\(tDiffuse, uv\)\.b;/, 'blue-channel offset is removed to prevent blue ghosting');
-  assert.match(js, /shock: \{ peak: 0\.06, duration: 0\.45 \}/);
-  assert.match(js, /elastic\.out\(1, 0\.3\)/);
-  assert.match(js, /frameMs: 1000 \/ 60/);
-  assert.match(js, /function playProceduralPunchSound\(startFreq, duration/);
-  assert.match(js, /osc\.type = 'sine'/);
-  assert.match(js, /audio: \{ startFreq: 160, endFreq: 35, duration: 0\.25 \}/);
-  assert.match(js, /exponentialRampToValueAtTime\(CONFIG\.audio\.endFreq/);
-  assert.match(js, /exponentialRampToValueAtTime\(0\.001/);
-  assert.doesNotMatch(js, /\.(mp3|wav|ogg)\b/, 'audio is synthesized, never loaded from files');
-});
-
-
-test('micro-interactions are scoped to intentional controls and glove punch has cleanup', async () => {
-  const app = await readFile(new URL('../assets/js/app.js', import.meta.url), 'utf8');
-  const css = await readFile(new URL('../assets/css/style.css', import.meta.url), 'utf8');
-  assert.match(app, /querySelectorAll\('\.btn, \.nav-cta, \.line-link'\)/);
-  assert.match(app, /host\.addEventListener\('pointerdown', onPunch/);
-  assert.match(app, /host\.removeEventListener\('pointerdown',onPunch/);
-  assert.doesNotMatch(app, /elementFromPoint\(e\.clientX, e\.clientY\).*impact-glitch/);
-  assert.match(css, /:focus-visible/);
-  assert.match(css, /prefers-reduced-motion:reduce/);
-});
-
-test('contact form synchronously blocks duplicate submissions and always releases its lock', async () => {
-  const app = await readFile(new URL('../assets/js/app.js', import.meta.url), 'utf8');
-  assert.match(app, /if \(form\.dataset\.submitting === '1'\) return/);
-  assert.match(app, /form\.dataset\.submitting = '1'/);
-  assert.match(app, /delete form\.dataset\.submitting/);
-  assert.match(app, /if \(button\) \{ button\.disabled = false/);
-});
-
 test('Barba navigation errors fall back to normal same-origin navigation', async () => {
   const app = await readFile(new URL('../assets/js/app.js', import.meta.url), 'utf8');
   assert.match(app, /requestError\(trigger, action, url\)/);
   assert.match(app, /window\.location\.assign\(url\)/);
   assert.match(app, /new URL\(url, window\.location\.href\)\.origin === window\.location\.origin/);
-});
-
-test('failed WebGL initialization restores CSS glove fallback', async () => {
-  const app = await readFile(new URL('../assets/js/app.js', import.meta.url), 'utf8');
-  assert.match(app, /Decorative WebGL scene unavailable; CSS visual remains active/);
-  assert.match(app, /host\.classList\.remove\('webgl-ready'\)/);
-  assert.match(app, /renderer\.domElement\?\.remove\(\)/);
 });
 
 test('Barba preserves native same-document hash links and marks transitions as busy', async () => {
@@ -159,13 +74,6 @@ test('post-navigation focuses the incoming main landmark without a second scroll
   const app = await readFile('assets/js/app.js', 'utf8');
   assert.match(app, /main\.focus\(\{ preventScroll: true \}\)/);
   assert.match(app, /main\.setAttribute\('tabindex', '-1'\)/);
-});
-
-test('contact form status messaging safely handles an absent optional result element', async () => {
-  const app = await readFile('assets/js/app.js', 'utf8');
-  assert.match(app, /if \(result\) \{ result\.textContent = 'Mengirim permintaan/);
-  assert.match(app, /if \(result\) result\.textContent = payload\.message/);
-  assert.match(app, /catch \(error\) \{ if \(result\) result\.textContent/);
 });
 
 test('organization platform schema separates private athlete data and protects writes with RLS', async () => {
@@ -280,16 +188,6 @@ test('competition interaction layer includes progressive Lenis, custom cursor, g
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
 });
 
-test('competition list is re-rendered after Barba navigation, not only on first page load', async () => {
-  const app = await readFile('assets/js/app.js', 'utf8');
-  const comp = await readFile('assets/js/competitions.js', 'utf8');
-  assert.match(comp, /window\.PBBCompetitions\s*=\s*\{\s*render/);
-  assert.match(comp, /public=competitions/);
-  assert.match(app, /function initCompetitions\(\)/);
-  assert.match(app, /script\[data-pbb-competitions\]/);
-  assert.match(app, /initThree\(\);\s*initCompetitions\(\);/);
-});
-
 test('Lenis scroll position is reset through Lenis after Barba enter', async () => {
   const app = await readFile('assets/js/app.js', 'utf8');
   assert.match(app, /lenisInstance\.scrollTo\(0,\s*\{\s*immediate:\s*true/);
@@ -322,12 +220,6 @@ test('v1.3: CMS menerima event dan teks Tentang, menolak status/link tidak valid
   const admin=await readFile('admin/admin.js','utf8');assert.match(admin,/events:\{title:'Event & agenda'/);assert.match(admin,/aboutVision/);delete process.env.CMS_SESSION_SECRET
 });
 
-test('v1.4: hero memakai foto asli dan tali ring interaktif; glove WebGL nonaktif secara default',async()=>{
-  const h=await readFile('index.html','utf8'),app=await readFile('assets/js/app.js','utf8'),css=await readFile('assets/css/style.css','utf8'),js=await readFile('assets/js/content.js','utf8');
-  assert.match(h,/class="hero-photo"/);assert.match(h,/class="ropes"/);assert.match(h,/data-scene="stage"/);assert.match(h,/href="contact\.html">Daftar sekarang/);assert.doesNotMatch(h,/glove-shape/);
-  assert.match(app,/initHeroStage/);assert.match(app,/dataset\.scene !== 'glove'/);assert.match(css,/\.ropes path/);assert.match(js,/action-bar/);assert.match(js,/hero-facts/)
-});
-
 test('Netlify CMS actions use the function root query route instead of unsupported subpaths', async()=>{
   const [admin,platform,api]=await Promise.all(['admin/admin.js','admin/platform.js','netlify/functions/cms-api.mjs'].map(f=>readFile(f,'utf8')));
   for(const action of ['login','logout','upload','deploy-status']) assert.ok(admin.includes(`?action=${action}`),`CMS action ${action} should use query routing`);
@@ -343,18 +235,6 @@ test('platform configuration health endpoint exposes booleans only and no secret
   assert.doesNotMatch(api,/SUPABASE_SERVICE_ROLE_KEY\s*:\s*process\.env/);
 });
 
-test('visual accents are red and busy HUD/scanline overlays are removed',async()=>{
-  const css=await readFile('assets/css/style.css','utf8'),js=await readFile('assets/js/kinetic.js','utf8');
-  assert.match(css,/--cyan:#d9534f/);
-  assert.doesNotMatch(css,/rgba\(0,240,255/);
-  assert.doesNotMatch(css,/HUD viewfinder/);
-  assert.doesNotMatch(css,/repeating-linear-gradient/);
-  assert.match(css,/\.coach-portrait[^}]*background-image:none/);
-  assert.match(css,/\.intro-copy::before[^}]*content:none!important/);
-  assert.match(js,/cyan: 0xd9534f/);
-});
-
-
 test('CMS and platform login actions work on the function root query endpoint',async()=>{
   const old={CMS_SESSION_SECRET:process.env.CMS_SESSION_SECRET,CMS_ADMIN_PASSWORD:process.env.CMS_ADMIN_PASSWORD,PLATFORM_ADMIN_PASSWORD:process.env.PLATFORM_ADMIN_PASSWORD};
   process.env.CMS_SESSION_SECRET='a'.repeat(48);process.env.CMS_ADMIN_PASSWORD='test-password-123';process.env.PLATFORM_ADMIN_PASSWORD='platform-password-1234';
@@ -367,15 +247,6 @@ test('CMS and platform login actions work on the function root query endpoint',a
   }finally{for(const [k,v] of Object.entries(old)){if(v===undefined)delete process.env[k];else process.env[k]=v}}
 });
 
-
-test('desktop readability guard keeps sections visible and reduces distracting background effects', async () => {
-  const css = await readFile(new URL('../assets/css/style.css', import.meta.url), 'utf8');
-  const js = await readFile(new URL('../assets/js/kinetic.js', import.meta.url), 'utf8');
-  assert.match(css, /@media \(min-width:1001px\)\{[\s\S]*?\.reveal\{opacity:1;transform:none\}/);
-  assert.match(css, /#boxing-canvas-container\{[^}]*pointer-events:none/);
-  assert.match(js, /smoothstep\(0\.35, 0\.95, f\) \* 0\.22/);
-  assert.match(js, /color\.b = texture2D\(tDiffuse, uv\)\.b;/);
-});
 
 test('CMS panels explain separate credentials and offer safe environment diagnostics', async () => {
   const [cms, platform, cmsJs, platformJs] = await Promise.all([

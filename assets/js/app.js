@@ -2,7 +2,6 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasGSAP = typeof window.gsap !== 'undefined';
   const hasBarba = typeof window.barba !== 'undefined';
-  let activeScene = null;
   let lastScrollY = window.scrollY;
   let scrollVelocity = 0;
   let scrollFrame = 0;
@@ -64,14 +63,17 @@
     const nav = $(container, '.nav');
     if (toggle && nav && !toggle.dataset.bound) {
       toggle.dataset.bound = '1';
-      toggle.addEventListener('click', () => {
-        const open = toggle.getAttribute('aria-expanded') !== 'true';
+      const setMenu = open => {
         toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
         nav.classList.toggle('open', open);
-      });
-      nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-        toggle.setAttribute('aria-expanded', 'false'); nav.classList.remove('open');
-      }));
+        document.documentElement.classList.toggle('menu-open', open);
+        if (lenisInstance) { if (open) lenisInstance.stop(); else lenisInstance.start(); }
+      };
+      toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+      nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); toggle.focus(); } });
+      window.matchMedia('(min-width:1101px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
     }
 
     if (hasGSAP && !reduced) {
@@ -127,31 +129,17 @@
       container.querySelectorAll('.reveal').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
     }
 
-    const form = $(container, '#trial-form');
-    if (form && !form.dataset.bound) {
-      form.dataset.bound = '1';
-      form.addEventListener('submit', async e => {
-        e.preventDefault();
-        // Lock synchronously: protects against rapid/double submit and scripted submit events.
-        if (form.dataset.submitting === '1') return;
-        if (!form.reportValidity()) return;
-        form.dataset.submitting = '1';
-        const data = new FormData(form), result = $(form, '.form-result'), button = $(form, '[type=submit]');
-        if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
-        if (result) { result.textContent = 'Mengirim permintaan…'; result.classList.add('visible'); }
-        try {
-          const response = await fetch('/.netlify/functions/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: data.get('name'), contact: data.get('contact'), experience: data.get('experience'), goal: data.get('goal'), message: data.get('message'), website: data.get('website') }) });
-          const payload = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(payload.error || 'Permintaan belum berhasil dikirim.');
-          if (result) result.textContent = payload.message || 'Permintaan berhasil dikirim.';
-          form.reset();
-        } catch (error) { if (result) result.textContent = (error.message || 'Tidak dapat mengirim permintaan.') + ' Silakan kirim lewat tombol WhatsApp.'; }
-        finally {
-          delete form.dataset.submitting;
-          if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
-        }
-      });
-    }
+    initRegistration(container);
+  }
+
+  // Formulir pendaftaran event: skrip dimuat sekali, lalu dipasang ulang setiap Barba menukar halaman.
+  function initRegistration(container) {
+    if (!container.querySelector || !container.querySelector('#reg-form')) return;
+    if (window.PBBRegister) { window.PBBRegister.init(container); return; }
+    if (document.querySelector('script[data-pbb-register]')) return;
+    const script = document.createElement('script');
+    script.src = '/assets/js/register.js'; script.defer = true; script.dataset.pbbRegister = '1';
+    document.head.append(script);
   }
 
   // Barba hanya menukar kontainer; skrip khusus halaman tidak ikut berjalan, jadi daftar kompetisi dimuat/dirender ulang di sini.
@@ -162,97 +150,6 @@
     const script = document.createElement('script');
     script.src = '/assets/js/competitions.js'; script.defer = true; script.dataset.pbbCompetitions = '1';
     document.head.append(script);
-  }
-
-  function initThree() {
-    const host = document.querySelector('.hero-art');
-    if (!host || reduced || host.dataset.scene !== 'glove' || host.dataset.threeReady) return;
-    if (!window.THREE) {
-      if (!host.dataset.threeLoading) {
-        host.dataset.threeLoading = '1';
-        const script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js';
-        script.async = true;
-        script.onload = () => { host.dataset.threeLoading = ''; initThree(); };
-        script.onerror = () => { host.dataset.threeLoading = ''; console.warn('Three.js CDN unavailable; CSS glove fallback remains active.'); };
-        document.head.append(script);
-      }
-      return;
-    }
-    host.dataset.threeReady = '1';
-    let renderer = null;
-    try {
-      const THREE = window.THREE;
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(38, Math.max(.1, host.clientWidth / host.clientHeight), .1, 100);
-      camera.position.z = 6.5;
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: 'low-power' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
-      renderer.setSize(host.clientWidth, host.clientHeight);
-      renderer.domElement.setAttribute('aria-hidden', 'true');
-      renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
-      host.prepend(renderer.domElement);
-      host.classList.add('webgl-ready');
-
-      const glove = new THREE.Group(); scene.add(glove);
-      const red = new THREE.MeshStandardMaterial({ color: 0xb8413d, roughness: .42, metalness: .08 });
-      const redDark = new THREE.MeshStandardMaterial({ color: 0x933938, roughness: .62 });
-      const seam = new THREE.MeshStandardMaterial({ color: 0xd9807a, roughness: .55 });
-      const cuffMat = new THREE.MeshStandardMaterial({ color: 0xd8d2c5, roughness: .75 });
-      const body = new THREE.Mesh(new THREE.SphereGeometry(.92, 28, 20), red);
-      body.scale.set(.8, 1.05, .68); body.position.set(.05, .1, 0); glove.add(body);
-      const palm = new THREE.Mesh(new THREE.SphereGeometry(.48, 22, 16), redDark);
-      palm.scale.set(.72, .88, .8); palm.position.set(-.53, -.13, .04); glove.add(palm);
-      const thumb = new THREE.Mesh(new THREE.SphereGeometry(.42, 20, 16), red);
-      thumb.scale.set(.95, .68, .72); thumb.position.set(-.64, -.18, .25); thumb.rotation.z = -.55; glove.add(thumb);
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(.43, .5, .66, 24), cuffMat);
-      cuff.position.set(.08, -1.08, 0); cuff.rotation.z = -.08; glove.add(cuff);
-      const cuffBand = new THREE.Mesh(new THREE.TorusGeometry(.46, .025, 6, 28), seam);
-      cuffBand.position.set(.08, -.82, 0); cuffBand.rotation.x = Math.PI/2; glove.add(cuffBand);
-      const keyLight = new THREE.DirectionalLight(0xffd4c5, 2.1); keyLight.position.set(-3, 4, 5); scene.add(keyLight);
-      scene.add(new THREE.AmbientLight(0xffffff, .65));
-      const ringGeo = new THREE.TorusGeometry(2.1, .009, 4, 100);
-      const rings = [];
-      for (let i = 0; i < 3; i++) {
-        const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: i === 1 ? 0xb8413d : 0xf0eee6, transparent: true, opacity: i === 1 ? .55 : .17 }));
-        ring.rotation.x = .8 + i * .45; ring.rotation.y = i * .7; scene.add(ring); rings.push(ring);
-      }
-      const pointGeo = new THREE.BufferGeometry(), count = 65, positions = new Float32Array(count * 3);
-      for (let i=0;i<count;i++) { positions[i*3]=(Math.random()-.5)*6; positions[i*3+1]=(Math.random()-.5)*6; positions[i*3+2]=(Math.random()-.5)*1.2; }
-      pointGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      const points = new THREE.Points(pointGeo, new THREE.PointsMaterial({ color: 0xf0eee6, size: .022, transparent: true, opacity: .42 })); scene.add(points);
-      let pointerX = 0, pointerY = 0, targetX = 0, targetY = 0, jab = 0, raf = 0, disposed = false;
-      const onMove = e => {
-        targetX = Math.max(-1.2, Math.min(1.2, ((e.clientX/window.innerWidth)-.5)*2.2));
-        targetY = Math.max(-.8, Math.min(.8, -((e.clientY/window.innerHeight)-.5)*1.6));
-        // Pointer motion steers the glove; a deliberate press creates the jab.
-      };
-      const onScroll = () => { const y=window.scrollY; scrollVelocity=Math.max(-24,Math.min(24,y-lastScrollY)); lastScrollY=y; if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollVelocity*=.65;scrollFrame=0;}); };
-      const resize = () => { if(disposed || !host.isConnected)return; camera.aspect=Math.max(.1,host.clientWidth/host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight); };
-      const onPunch = e => { if (e.pointerType !== 'touch') jab = 1; };
-      host.addEventListener('pointerdown', onPunch, { passive: true });
-      window.addEventListener('pointermove', onMove, { passive: true }); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', resize, { passive: true });
-      const render = () => {
-        if (disposed || !host.isConnected) return;
-        pointerX += (targetX-pointerX)*.055; pointerY += (targetY-pointerY)*.055;
-        const scrollKick = Math.max(-.35,Math.min(.35,scrollVelocity*.012));
-        glove.position.set(pointerX*.34, pointerY*.32+Math.sin(performance.now()*.0015)*.045, .1);
-        glove.rotation.y += ((pointerX*.38 + scrollKick)-glove.rotation.y)*.06;
-        glove.rotation.x += ((pointerY*.28)-glove.rotation.x)*.06;
-        glove.rotation.z += ((-pointerX*.12 + scrollKick*.25)-glove.rotation.z)*.05;
-        glove.position.z += ((jab ? .65 : 0)-glove.position.z)*.24; if(glove.position.z>.5)jab*=.55;else jab=0;
-        rings.forEach((ring,i)=>{ring.rotation.z+=.001+(i*.0003);ring.rotation.y+=.0007;}); points.rotation.z-=.00025;
-        renderer.render(scene,camera); raf=requestAnimationFrame(render);
-      };
-      render();
-      activeScene = { stop: () => { disposed=true;cancelAnimationFrame(raf);window.removeEventListener('pointermove',onMove);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',resize);host.removeEventListener('pointerdown',onPunch);renderer.dispose();ringGeo.dispose();pointGeo.dispose();body.geometry.dispose();palm.geometry.dispose();thumb.geometry.dispose();cuff.geometry.dispose();cuffBand.geometry.dispose();red.dispose();redDark.dispose();seam.dispose();cuffMat.dispose();host.classList.remove('webgl-ready');host.dataset.threeReady='';renderer.domElement.remove(); } };
-    } catch (e) {
-      // If GPU/context creation fails midway, restore the CSS glove instead of leaving a blank hero.
-      if (renderer) { try { renderer.dispose(); } catch {} renderer.domElement?.remove(); }
-      host.classList.remove('webgl-ready');
-      host.dataset.threeReady = '';
-      console.warn('Decorative WebGL scene unavailable; CSS visual remains active.', e);
-    }
   }
 
   function initPrefetch() {
@@ -388,7 +285,6 @@
         },
         async after(data) {
           document.body.removeAttribute('aria-busy');
-          if (activeScene) { activeScene.stop(); activeScene = null; }
           curtain.style.visibility = 'hidden'; if (window.gsap) window.gsap.set(curtain, { clearProps: 'transform,opacity' });
           document.querySelectorAll('.loader').forEach(el => el.remove());
           if (window.PBBContent && typeof window.PBBContent.render === 'function') await window.PBBContent.render();
@@ -400,7 +296,6 @@
             if (typeof main.focus === 'function') main.focus({ preventScroll: true });
           }
           initHeroStage();
-          initThree();
           initCompetitions();
           if (lenisInstance) lenisInstance.resize();
           if (window.ScrollTrigger) { ScrollTrigger.getAll().forEach(t => { if (!t.trigger || !t.trigger.isConnected) t.kill(); }); ScrollTrigger.refresh(); }
@@ -415,7 +310,6 @@
     initCustomCursor();
     initSmoothScroll();
     initHeroStage();
-    initThree();
     initTransitions();
     initPrefetch();
     revealFailsafe();

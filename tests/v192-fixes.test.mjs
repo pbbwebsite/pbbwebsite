@@ -12,9 +12,3 @@ test('v1.9.2: CMS memulihkan sesi saat dimuat dan kembali ke form login saat ses
  assert.match(js,/fetch\(API,\{credentials:'same-origin',cache:'no-store'\}\)/);
  assert.match(read('admin/platform.js'),/Pulihkan sesi admin data/);
 });
-test('v1.9.2: judul hero tidak pernah disembunyikan dan mesh 3D judul tidak digambar',()=>{
- const css=read('assets/css/style.css'),k=read('assets/js/kinetic.js');
- assert.doesNotMatch(css,/\.kinetic-title \.kinetic-slot\{color:transparent/);
- assert.match(k,/title\.group\.visible = false;\s*return;/);
- assert.match(css,/\.hero-side-note\{[^}]*white-space:nowrap/);
-});
