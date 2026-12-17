@@ -11,7 +11,7 @@ const reply = (statusCode, body) => ({
   },
   body: JSON.stringify(body)
 });
-const clean = (value, max) => String(value ?? '').replace(/[\\u0000-\\u001f\\u007f]/g, '').trim().slice(0, max);
+const clean = (value, max) => String(value ?? '').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, max);
 const normalizePhone = value => String(value ?? '').replace(/[^0-9]/g, '');
 
 function sameOrigin(event) {
@@ -48,7 +48,7 @@ export async function handler(event) {
   if (!base || !key) return reply(503, { error: 'Layanan cek status belum tersedia. Hubungi panitia PBB.' });
 
   const phoneVariants = whatsapp.startsWith('08')
-    ? [whatsapp, '62' + whatsapp.slice(1)]
+    ? [whatsapp, '62' + whatsapp.slice(1), '+62' + whatsapp.slice(1)]
     : [whatsapp, '0' + whatsapp.slice(2), '+' + whatsapp];
   const query = new URLSearchParams({
     select: 'registration_code,event_name,event_date,fee,full_name,category,status,created_at',
@@ -57,7 +57,7 @@ export async function handler(event) {
     limit: '1'
   });
   try {
-    const response = await fetch(`${base.replace(/\\/$/, '')}/rest/v1/event_registrations?${query}`, {
+    const response = await fetch(`${base.replace(/\/$/, '')}/rest/v1/event_registrations?${query}`, {
       headers: { apikey: key, authorization: `Bearer ${key}` },
       signal: AbortSignal.timeout(8000)
     });
