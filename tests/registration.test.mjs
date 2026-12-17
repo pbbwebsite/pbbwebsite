@@ -126,7 +126,7 @@ test('register.mjs: persists in Supabase and sends email notification', async ()
     const mail = calls.find(x => x.url.includes('api.resend.com/emails'));
     assert.equal(row.body.nik, good.nik);
     assert.equal(mail.body.to[0], 'acapa9780@gmail.com');
-    assert.doesNotMatch(mail.body.html, good.nik);
+    assert.ok(!mail.body.html.includes(good.nik), 'NIK tidak boleh ikut email');
   } finally {
     globalThis.fetch = realFetch;
     delete process.env.SUPABASE_URL;
