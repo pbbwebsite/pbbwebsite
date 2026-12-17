@@ -102,6 +102,7 @@ test('register.mjs: persists in Supabase and sends email notification', async ()
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
   process.env.RESEND_API_KEY = 'test-key';
   process.env.REGISTRATION_EMAIL_FROM = 'PBB <verified@example.com>';
+  process.env.REGISTRATION_EMAIL_TO = 'acapa9780@gmail.com';
   const calls = [];
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
@@ -122,7 +123,7 @@ test('register.mjs: persists in Supabase and sends email notification', async ()
     const row = calls.find(x => x.method === 'POST' && x.url.includes('/rest/v1/event_registrations'));
     const mail = calls.find(x => x.url.includes('api.resend.com/emails'));
     assert.equal(row.body.nik, good.nik);
-    assert.equal(mail.body.to[0], 'persatuanboxingbogor@gmail.com');
+    assert.equal(mail.body.to[0], 'acapa9780@gmail.com');
     assert.doesNotMatch(mail.body.html, good.nik);
   } finally {
     globalThis.fetch = realFetch;
@@ -130,6 +131,7 @@ test('register.mjs: persists in Supabase and sends email notification', async ()
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     delete process.env.RESEND_API_KEY;
     delete process.env.REGISTRATION_EMAIL_FROM;
+    delete process.env.REGISTRATION_EMAIL_TO;
   }
 });
 
