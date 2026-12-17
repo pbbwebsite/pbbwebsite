@@ -92,7 +92,7 @@ async function updateEmailStatus(id, status, deliveryId = null, errorCode = null
 }
 
 async function sendNotification(d, code, eventName, eventDate, fee) {
-  const dateLabel = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(eventDate || ''))
+  const dateLabel = /^\d{4}-\d{2}-\d{2}$/.test(String(eventDate || ''))
     ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${eventDate}T00:00:00Z`))
     : clean(eventDate, 40) || 'Belum ditentukan';
   const apiKey = process.env.RESEND_API_KEY;
