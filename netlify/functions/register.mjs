@@ -20,9 +20,7 @@ const sameOrigin = event => {
   const host = event.headers?.host || event.headers?.['x-forwarded-host'];
   try { return new URL(origin).host === host; } catch { return false; }
 };
-const registrationCode = value => /^PBB-[A-Z0-9]{6}$/.test(value || '')
-  ? value
-  : 'PBB-' + randomBytes(4).toString('hex').slice(0, 6).toUpperCase();
+const registrationCode = () => 'PBB-' + randomBytes(4).toString('hex').slice(0, 6).toUpperCase();
 
 export function validate(x) {
   const d = {
@@ -149,7 +147,7 @@ export async function handler(event) {
   if (current.count >= 6) { current.until = now + 10 * 60 * 1000; current.count = 0; }
   attempts.set(ip, current);
 
-  const code = registrationCode(clean(x.ref, 16));
+  const code = registrationCode();
   const fee = Number.isSafeInteger(Number(x.fee)) && Number(x.fee) > 0 && Number(x.fee) < 50000000 ? Number(x.fee) : 0;
   const eventName = clean(x.event, 120) || 'PBB Boxing Series';
   const eventDate = /^\d{4}-\d{2}-\d{2}$/.test(clean(x.eventDate, 10)) ? clean(x.eventDate, 10) : null;
