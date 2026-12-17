@@ -95,7 +95,13 @@ async function sendNotification(d, code, eventName, eventDate, fee) {
   const from = process.env.REGISTRATION_EMAIL_FROM;
   const to = process.env.REGISTRATION_EMAIL_TO || 'persatuanboxingbogor@gmail.com';
   if (!apiKey || !from) throw new Error('EMAIL_NOT_CONFIGURED');
-  const safe = value => clean(value, 300).replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch]));
+  const safe = value => clean(value, 300).replace(/[&<>"']/g, ch => {
+    if (ch === '&') return '&amp;';
+    if (ch === '<') return '&lt;';
+    if (ch === '>') return '&gt;';
+    if (ch === '"') return '&quot;';
+    return '&#39;';
+  });
   const html = `<h2>Pendaftaran baru Persatuan Boxing Bogor</h2>
 <p><b>Kode pendaftaran:</b> ${code}</p>
 <p><b>Event:</b> ${safe(eventName)}</p>
