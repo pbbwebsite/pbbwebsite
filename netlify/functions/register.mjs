@@ -92,6 +92,9 @@ async function updateEmailStatus(id, status, deliveryId = null, errorCode = null
 }
 
 async function sendNotification(d, code, eventName, eventDate, fee) {
+  const dateLabel = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(eventDate || ''))
+    ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${eventDate}T00:00:00Z`))
+    : clean(eventDate, 40) || 'Belum ditentukan';
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.REGISTRATION_EMAIL_FROM;
   const to = process.env.REGISTRATION_EMAIL_TO || 'acapa9780@gmail.com';
@@ -106,7 +109,7 @@ async function sendNotification(d, code, eventName, eventDate, fee) {
   const html = `<h2>Pendaftaran baru Persatuan Boxing Bogor</h2>
 <p><b>Kode pendaftaran:</b> ${code}</p>
 <p><b>Event:</b> ${safe(eventName)}</p>
-<p><b>Tanggal:</b> ${safe(eventDate)}</p>
+<p><b>Tanggal:</b> ${safe(dateLabel)}</p>
 <hr>
 <p><b>Nama:</b> ${safe(d.name)}</p>
 <p><b>NIK:</b> disimpan aman di dashboard/database (tidak dikirim melalui email)</p>
