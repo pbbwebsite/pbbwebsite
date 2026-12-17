@@ -8,14 +8,6 @@ const content = fs.readFileSync(new URL('../assets/js/content.js', import.meta.u
 const webhook = fs.readFileSync(new URL('../netlify/functions/ticket-webhook.mjs', import.meta.url), 'utf8');
 const migration = fs.readFileSync(new URL('../supabase/migrations/202610270003_ticket_email_claim.sql', import.meta.url), 'utf8');
 
-test('visual readability override reduces canvas, removes layered glow and improves opaque content surfaces', () => {
-  assert.match(css, /#boxing-canvas-container\{opacity:\.075!important/);
-  assert.match(css, /--glow-red:none/);
-  assert.match(css, /background:rgba\(18,16,16,\.97\)/);
-  assert.match(css, /\.ticker\{transform:none;box-shadow:none/);
-  assert.match(css, /prefers-reduced-motion:reduce/);
-});
-
 test('CMS provides server-backed image upload controls for brand and ticket assets plus item image fields', () => {
   assert.match(cms, /function attachAssetUploads/);
   assert.match(cms, /input\[name="logo"\].*input\[name="heroImage"\].*input\[name="poster"\].*input\[name="videoPoster"\]/);

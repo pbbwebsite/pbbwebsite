@@ -6,7 +6,8 @@ const required = [
   'index.html', 'competitions.html', 'tiket.html', 'admin/ticket-checkin.html', 'programs.html', 'coaches.html', 'schedule.html', 'contact.html', 'gallery.html',
   'admin/index.html', 'admin/admin.js', 'admin/admin.css', 'admin/platform.html', 'admin/platform.js', 'admin/platform.css', 'assets/js/competitions.js', 'assets/js/app.js', 'assets/js/content.js',
   'assets/css/style.css', 'assets/css/motion-plus.css', 'assets/js/motion-plus.js', 'data/content.json', 'netlify/functions/cms-api.mjs', 'netlify/functions/_ticket-cms.mjs',
-  'netlify/functions/contact.mjs', 'netlify/functions/ticket-config.mjs', 'netlify/functions/ticket-create-order.mjs', 'netlify/functions/ticket-status.mjs', 'netlify/functions/ticket-webhook.mjs', 'assets/js/tickets.js', 'tests/content.test.mjs', 'supabase/migrations/202610100001_organization_platform_foundation.sql', 'supabase/migrations/202610100002_integrity_hardening.sql', 'docs/PANDUAN-SUPABASE-DARI-NOL-ID.md', 'docs/PANDUAN-TIKET-OTOMATIS-ID.md', 'supabase/migrations/202610270001_ticketing.sql', 'tests/ticketing.test.mjs'
+  'netlify/functions/contact.mjs', 'netlify/functions/ticket-config.mjs', 'netlify/functions/ticket-create-order.mjs', 'netlify/functions/ticket-status.mjs', 'netlify/functions/ticket-webhook.mjs', 'assets/js/tickets.js', 'tests/content.test.mjs', 'supabase/migrations/202610100001_organization_platform_foundation.sql', 'supabase/migrations/202610100002_integrity_hardening.sql', 'docs/PANDUAN-SUPABASE-DARI-NOL-ID.md', 'docs/PANDUAN-TIKET-OTOMATIS-ID.md', 'supabase/migrations/202610270001_ticketing.sql', 'tests/ticketing.test.mjs', 'assets/js/register.js', 'netlify/functions/register.mjs', 'tests/registration.test.mjs',
+  'assets/img/pbb/qris-pbb.webp', 'assets/img/pbb/poster-venue-lippo-mall-2027.webp'
 ];
 let errors = 0;
 const fail = message => { console.error(`FAIL: ${message}`); errors++; };
@@ -34,7 +35,7 @@ for (const file of pages) {
   if (!/<meta name="description" content="[^"]+">/.test(source)) fail(`${file} is missing a meta description`);
   if ((source.match(/<a\b/g) || []).length !== (source.match(/<\/a>/g) || []).length) fail(`${file} has unbalanced anchor tags`);
 }
-for (const file of ['admin/admin.js', 'admin/platform.js', 'assets/js/competitions.js', 'assets/js/app.js', 'assets/js/content.js', 'assets/js/motion-plus.js', 'netlify/functions/cms-api.mjs', 'netlify/functions/_ticket-cms.mjs', 'netlify/functions/contact.mjs', 'netlify/functions/ticket-config.mjs', 'netlify/functions/ticket-create-order.mjs', 'netlify/functions/ticket-status.mjs', 'netlify/functions/ticket-webhook.mjs', 'assets/js/tickets.js', 'scripts/build-check.mjs', 'tests/content.test.mjs']) {
+for (const file of ['admin/admin.js', 'admin/platform.js', 'assets/js/competitions.js', 'assets/js/app.js', 'assets/js/content.js', 'assets/js/motion-plus.js', 'assets/js/register.js', 'netlify/functions/register.mjs', 'netlify/functions/cms-api.mjs', 'netlify/functions/_ticket-cms.mjs', 'netlify/functions/contact.mjs', 'netlify/functions/ticket-config.mjs', 'netlify/functions/ticket-create-order.mjs', 'netlify/functions/ticket-status.mjs', 'netlify/functions/ticket-webhook.mjs', 'assets/js/tickets.js', 'scripts/build-check.mjs', 'tests/content.test.mjs']) {
   try { execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' }); }
   catch { fail(`JavaScript syntax check failed: ${file}`); }
 }

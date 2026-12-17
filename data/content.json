@@ -23,7 +23,7 @@
     "aboutMission": "Menyediakan latihan boxing terstruktur setiap hari di Lippo Mall Ekalokasari, dari pemula sampai calon petarung.\nMenanamkan disiplin, teknik, dan mentalitas sebagai dasar setiap atlet, di dalam maupun di luar ring.\nMembuka jalan bertanding yang aman dan sportif lewat PBB Boxing Series dan AHK Road to School.\nMerangkul sekolah, universitas, dan camp se-Jabodetabek agar tinju tumbuh sebagai komunitas yang saling menghormati.\nMendampingi atlet muda berkembang ronde demi ronde dengan mengutamakan keselamatan dan sportivitas.",
     "aboutStory": "Persatuan Boxing Bogor adalah wadah latihan tinju di Lippo Mall Ekalokasari, Zoom Sport Entertainment, Lantai M, Bogor. Fokus kami pada teknik, disiplin, dan perkembangan atlet.\n\nSelain latihan harian, kami menggelar event seperti PBB Boxing Series dan AHK (Amateur Highschool Kids) Road to School, dan mengajak sekolah, universitas, serta camp se-Jabodetabek untuk ikut bertanding.",
     "aboutValues": "Disiplin\nTeknik\nMentalitas",
-    "joinSteps": "Isi formulir pendaftaran atau kirim pesan lewat WhatsApp.\nPengurus menghubungimu untuk menentukan sesi awal yang cocok.\nDatang ke sesi awal dan mulai berlatih.",
+    "joinSteps": "Isi formulir pendaftaran PBB Boxing Series.\nBayar biaya registrasi Rp350.000 ke GoPay resmi PBB.\nKirim data dan bukti bayar lewat WhatsApp agar pendaftaranmu dicatat panitia.",
     "videoUrl": "assets/video/sorotan-pertandingan.mp4",
     "videoPoster": "assets/img/pbb/sorotan-pertandingan-poster.webp",
     "videoCaption": "Cuplikan pertandingan atlet PBB di atas ring.",
@@ -53,7 +53,7 @@
     "index_2": "02 / PILIH LATIHAN",
     "index_3": "LATIHAN DENGAN|TUJUAN.",
     "index_4": "Semua program",
-    "index_5": "Tanya sesi latihan",
+    "index_5": "Daftar PBB Boxing Series",
     "foot_about": "Tentang",
     "foot_programs": "Program",
     "foot_schedule": "Jadwal",
@@ -97,9 +97,9 @@
     "competitions_7": "AGENDA",
     "gallery_1": "05 / MOMEN DI SASANA",
     "gallery_2": "KERJA KERAS.|BUKTI NYATA.",
-    "contact_1": "04 / LANGKAH PERTAMA",
-    "contact_2": "RONDE|PERTAMAMU.",
-    "contact_3": "Isi detailmu. Tim kami akan membantu menemukan sesi awal yang cocok dengan tujuan dan pengalamanmu.",
+    "contact_1": "OPEN REGISTRASI",
+    "contact_2": "DAFTAR|BERTANDING.",
+    "contact_3": "Isi data lengkap sesuai identitas. Biaya registrasi Rp350.000. Setelah mengirim, selesaikan pembayaran dan kirim bukti bayar lewat WhatsApp.",
     "contact_4": "NAMAMU",
     "contact_5": "EMAIL ATAU WHATSAPP",
     "contact_6": "PENGALAMANMU",
@@ -111,7 +111,19 @@
     "404_1": "HALAMAN|TIDAK ADA.",
     "404_2": "Alamat yang kamu buka tidak ditemukan. Kembali ke beranda untuk melanjutkan.",
     "404_3": "Kembali ke beranda",
-    "heroImage": "assets/img/pertandingan-tinju.webp"
+    "heroImage": "assets/img/pertandingan-tinju.webp",
+    "regOpen": true,
+    "regTitle": "PBB Boxing Series",
+    "regDate": "2027-03-20",
+    "regDateLabel": "20 Maret 2027",
+    "regVenue": "Lippo Mall Ekalokasari, Sukasari, Kota Bogor · Zoom Sport",
+    "regFee": "350000",
+    "regCategories": "Pelajar (SMP/SMA)\nMahasiswa\nUmum / Camp",
+    "regPayMethod": "GoPay",
+    "regPayNumber": "085863609503",
+    "regPayName": "Alfis Septian Salim",
+    "regQris": "assets/img/pbb/qris-pbb.webp",
+    "regPoster": "assets/img/pbb/poster-venue-lippo-mall-2027.webp"
   },
   "programs": [
     {
@@ -324,17 +336,30 @@
   ],
   "events": [
     {
+      "id": "pbb-boxing-series-2027-03",
+      "title": "PBB Boxing Series",
+      "date": "2027-03-20",
+      "time": "",
+      "location": "Lippo Mall Ekalokasari, Sukasari, Kota Bogor · Zoom Sport",
+      "status": "Pendaftaran dibuka",
+      "description": "Official venue: Lippo Mall Ekalokasari.\nOpen registrasi Rp350.000.\nDaftar lewat formulir di website, lalu selesaikan pembayaran dan kirim bukti bayar lewat WhatsApp.",
+      "registrationUrl": "",
+      "image": "assets/img/pbb/poster-venue-lippo-mall-2027.webp",
+      "active": true,
+      "order": 1
+    },
+    {
       "id": "pbb-boxing-series-halloween",
       "title": "PBB Boxing Series Halloween",
       "date": "2026-10-31",
       "time": "",
       "location": "Taman Budaya Sentul",
-      "status": "Akan datang",
+      "status": "Selesai",
       "description": "Total hadiah Rp2.500.000, plus medali, sertifikat, dan dokumentasi.\nPenghargaan: Best Costume Halloween, Best Fight of the Night, Best Performance, dan Best Boxer.\nBiaya registrasi Rp170.000. Slot tersedia 60+.\nDidukung Taman Budaya Sentul City, KORMI, dan Sentul City.\nInfo dan pendaftaran lewat WhatsApp 085863609503.",
-      "registrationUrl": "https://wa.me/6285863609503?text=Halo%20PBB%2C%20saya%20mau%20daftar%20PBB%20Boxing%20Series%20Halloween.",
+      "registrationUrl": "",
       "image": "assets/img/pbb/poster-halloween-boxing-series.webp",
       "active": true,
-      "order": 1
+      "order": 2
     },
     {
       "id": "ahk-road-to-school-vol-2",
@@ -346,7 +371,7 @@
       "description": "Seri event Amateur Highschool Kids (AHK) dari Persatuan Boxing Bogor.\nPoster ajakan untuk sekolah se-Bogor Raya, universitas, dan camp se-Jabodetabek ada di Galeri.\nTanggal dan lokasi akan diumumkan pengurus.",
       "image": "assets/img/pbb/poster-ahk-road-to-school-vol2.webp",
       "active": true,
-      "order": 2
+      "order": 3
     }
   ],
   "ticketing": {
