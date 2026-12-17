@@ -12,6 +12,7 @@
   const setMessage = (value, isError) => {
     message.textContent = value || '';
     message.classList.toggle('is-error', !!isError);
+    message.classList.toggle('visible', !!value);
     message.hidden = !value;
   };
   const dateLabel = value => {
@@ -45,6 +46,7 @@
       const dd = document.createElement('dd'); dd.textContent = value == null ? '—' : String(value);
       wrapper.append(dt, dd); list.append(wrapper);
     });
+    list.className = 'reg-sum';
     result.append(heading, status, code, list);
     result.hidden = false;
   };
