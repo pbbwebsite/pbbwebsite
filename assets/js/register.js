@@ -273,7 +273,7 @@
       if (status) status.classList.remove('visible');
       form.dataset.submitting = '1';
       if (submit) { submit.disabled = true; submit.setAttribute('aria-busy', 'true'); const t = submit.querySelector('.t'); if (t) t.textContent = 'Mengirim…'; }
-      const d = collect(), ref = makeRef();
+      const d = collect(); let ref = makeRef();
       let saved = false;
       try {
         const res = await fetch('/.netlify/functions/register', {
