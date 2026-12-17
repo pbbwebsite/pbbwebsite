@@ -47,6 +47,35 @@ export function validate(x) {
   return { d, problems };
 }
 
+async function loadRegistrationConfig() {
+  // Read the content bundled with this Netlify deploy; browser-supplied event
+  // names, dates and fees are informational only and are never authoritative.
+  const deployUrl = process.env.URL;
+  if (!deployUrl) throw new Error('REGISTRATION_CONFIG_UNAVAILABLE');
+  let parsed;
+  try {
+    const response = await fetch(new URL('/data/content.json', deployUrl), {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) throw new Error('CONFIG_FETCH_FAILED');
+    parsed = await response.json();
+  } catch {
+    throw new Error('REGISTRATION_CONFIG_UNAVAILABLE');
+  }
+  const site = parsed?.site;
+  if (!site || site.regOpen !== true) throw new Error('REGISTRATION_CLOSED');
+  const title = clean(site.regTitle, 120);
+  const date = clean(site.regDate, 10);
+  const fee = Number(String(site.regFee ?? '').replace(/[^0-9]/g, ''));
+  const categories = String(site.regCategories ?? '').split(/\r?\n/).map(v => clean(v, 60)).filter(Boolean);
+  if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !Number.isSafeInteger(fee) || fee <= 0 || fee >= 50000000 || !categories.length) {
+    throw new Error('REGISTRATION_CONFIG_INVALID');
+  }
+  return { title, date, fee, categories };
+}
+
 async function supabaseInsert(row) {
   const base = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -145,10 +174,19 @@ export async function handler(event) {
   if (current.count >= 6) { current.until = now + 10 * 60 * 1000; current.count = 0; }
   attempts.set(ip, current);
 
+  let config;
+  try {
+    config = await loadRegistrationConfig();
+  } catch (error) {
+    if (error.message === 'REGISTRATION_CLOSED') return reply(403, { error: 'Pendaftaran sedang ditutup.' });
+    return reply(503, { error: 'Konfigurasi pendaftaran belum tersedia. Silakan hubungi panitia.' });
+  }
+  if (!config.categories.includes(d.category)) {
+    return reply(400, { error: 'Kategori pendaftaran tidak sesuai dengan pilihan event yang aktif.' });
+  }
+
   const code = registrationCode();
-  const fee = Number.isSafeInteger(Number(x.fee)) && Number(x.fee) > 0 && Number(x.fee) < 50000000 ? Number(x.fee) : 0;
-  const eventName = clean(x.event, 120) || 'PBB Boxing Series';
-  const eventDate = /^\d{4}-\d{2}-\d{2}$/.test(clean(x.eventDate, 10)) ? clean(x.eventDate, 10) : null;
+  const { fee, title: eventName, date: eventDate } = config;
   let inserted;
   try {
     inserted = await supabaseInsert({
