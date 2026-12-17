@@ -50,7 +50,7 @@ export function validate(x) {
 async function loadRegistrationConfig() {
   // Read the content bundled with this Netlify deploy; browser-supplied event
   // names, dates and fees are informational only and are never authoritative.
-  const deployUrl = process.env.URL;
+  const deployUrl = process.env.DEPLOY_URL || process.env.URL;
   if (!deployUrl) throw new Error('REGISTRATION_CONFIG_UNAVAILABLE');
   let parsed;
   try {
