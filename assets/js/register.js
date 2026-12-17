@@ -282,7 +282,7 @@
         });
         const body = await res.json().catch(() => ({}));
         saved = res.ok && body.ok === true;
-        if (saved && /^PBB-[A-Z0-9]{6}$/.test(body.ref || '')) ref = body.ref;
+        if (saved && /^PBB-[A-Z0-9]{6}(?:[A-Z0-9]{2})?$/.test(body.ref || '')) ref = body.ref;
       } catch (err) { saved = false; }
       finally {
         delete form.dataset.submitting;
