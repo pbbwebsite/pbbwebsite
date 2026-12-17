@@ -56,7 +56,7 @@
     if (button.disabled) return;
     const code = String(codeInput.value || '').trim().toUpperCase();
     const whatsapp = String(phoneInput.value || '').trim();
-    if (!/^PBB-[A-Z0-9]{6}$/.test(code)) {
+    if (!/^PBB-[A-Z0-9]{6}(?:[A-Z0-9]{2})?$/.test(code)) {
       setMessage('Format kode harus seperti PBB-ABC123.', true);
       codeInput.focus(); return;
     }
