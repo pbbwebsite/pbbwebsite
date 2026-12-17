@@ -94,7 +94,7 @@ async function updateEmailStatus(id, status, deliveryId = null, errorCode = null
 async function sendNotification(d, code, eventName, eventDate, fee) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.REGISTRATION_EMAIL_FROM;
-  const to = process.env.REGISTRATION_EMAIL_TO || 'persatuanboxingbogor@gmail.com';
+  const to = process.env.REGISTRATION_EMAIL_TO || 'acapa9780@gmail.com';
   if (!apiKey || !from) throw new Error('EMAIL_NOT_CONFIGURED');
   const safe = value => clean(value, 300).replace(/[&<>"']/g, ch => {
     if (ch === '&') return '&amp;';
