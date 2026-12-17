@@ -40,6 +40,7 @@ export function validate(x) {
   const w = Number(d.weight), problems = [];
   if (!/^[\p{L}][\p{L}\s.'’-]{2,99}$/u.test(d.name)) problems.push('nama');
   if (!/^\d{16}$/.test(d.nik)) problems.push('NIK');
+  if (!/^PBB-[A-Z0-9]{6}$/.test(d.ref)) problems.push('kode');
   if (!d.category) problems.push('kategori');
   if (d.origin.length < 2) problems.push('asal');
   if (!(Number.isFinite(w) && w >= 25 && w <= 200)) problems.push('berat badan');
