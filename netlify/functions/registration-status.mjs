@@ -47,10 +47,13 @@ export async function handler(event) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!base || !key) return reply(503, { error: 'Layanan cek status belum tersedia. Hubungi panitia PBB.' });
 
+  const phoneVariants = whatsapp.startsWith('08')
+    ? [whatsapp, '62' + whatsapp.slice(1)]
+    : [whatsapp, '0' + whatsapp.slice(2), '+' + whatsapp];
   const query = new URLSearchParams({
     select: 'registration_code,event_name,event_date,fee,full_name,category,status,created_at',
     registration_code: 'eq.' + registrationCode,
-    whatsapp: 'eq.' + whatsapp,
+    whatsapp: 'in.(' + phoneVariants.join(',') + ')',
     limit: '1'
   });
   try {
