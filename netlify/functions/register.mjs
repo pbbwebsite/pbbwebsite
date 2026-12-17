@@ -27,6 +27,7 @@ const registrationCode = value => /^PBB-[A-Z0-9]{6}$/.test(value || '')
 export function validate(x) {
   const d = {
     name: clean(x.name, 100),
+    ref: clean(x.ref, 16),
     nik: digits(x.nik),
     category: clean(x.category, 60),
     origin: clean(x.origin, 120),
@@ -94,7 +95,7 @@ async function sendNotification(d, code, eventName, eventDate, fee) {
   const from = process.env.REGISTRATION_EMAIL_FROM;
   const to = process.env.REGISTRATION_EMAIL_TO || 'persatuanboxingbogor@gmail.com';
   if (!apiKey || !from) throw new Error('EMAIL_NOT_CONFIGURED');
-  const safe = value => clean(value, 300);
+  const safe = value => clean(value, 300).replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch]));
   const html = `<h2>Pendaftaran baru Persatuan Boxing Bogor</h2>
 <p><b>Kode pendaftaran:</b> ${code}</p>
 <p><b>Event:</b> ${safe(eventName)}</p>
