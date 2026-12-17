@@ -97,19 +97,40 @@ test('register.mjs: tidak mengaku sukses tanpa penerima, menolak lintas-origin, 
   assert.doesNotMatch(noReceiver.body, /3201010101010001/, 'NIK tidak boleh dipantulkan di respons');
 });
 
-test('register.mjs: meneruskan ke webhook HTTPS tanpa membocorkan NIK ke log', async () => {
-  process.env.CONTACT_WEBHOOK_URL = 'https://hooks.example/receive';
-  const sent = []; const realFetch = globalThis.fetch;
-  globalThis.fetch = async (url, init) => { sent.push({ url: String(url), body: JSON.parse(init.body) }); return { ok: true }; };
-  const logs = []; const realLog = console.log; console.log = (...a) => logs.push(a.join(' '));
+test('register.mjs: persists in Supabase and sends email notification', async () => {
+  process.env.SUPABASE_URL = 'https://pbb-project.supabase.co';
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
+  process.env.RESEND_API_KEY = 'test-key';
+  process.env.REGISTRATION_EMAIL_FROM = 'PBB <verified@example.com>';
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    const body = init && init.body ? JSON.parse(init.body) : null;
+    calls.push({ url: String(url), method: init && init.method, body });
+    if (String(url).includes('/rest/v1/event_registrations') && init.method === 'POST') return { ok: true, json: async () => [{ id: 'row-1' }] };
+    if (String(url).includes('/rest/v1/event_registrations') && init.method === 'PATCH') return { ok: true };
+    if (String(url).includes('api.resend.com/emails')) return { ok: true, json: async () => ({ id: 'email-1' }) };
+    throw new Error('Unexpected URL');
+  };
   try {
     const { handler } = await import('../netlify/functions/register.mjs');
-    const r = await handler({ httpMethod: 'POST', headers: { host: 'pbb.example', origin: 'https://pbb.example', 'x-nf-client-connection-ip': '9.9.9.9' }, body: JSON.stringify({ ...good, event: 'PBB Boxing Series', eventDate: '2027-03-20', fee: 350000 }) });
-    assert.equal(r.statusCode, 200);
-    assert.equal(sent.length, 1);
-    assert.equal(sent[0].body.type, 'event-registration'); assert.equal(sent[0].body.nik, good.nik); assert.equal(sent[0].body.fee, 350000);
-    assert.ok(!logs.join('\n').includes(good.nik));
-  } finally { globalThis.fetch = realFetch; console.log = realLog; delete process.env.CONTACT_WEBHOOK_URL; }
+    const response = await handler({ httpMethod: 'POST', headers: { host: 'pbb.example', origin: 'https://pbb.example', 'x-nf-client-connection-ip': '8.8.4.4' }, body: JSON.stringify({ ...good, event: 'PBB Boxing Series', eventDate: '2027-03-20', fee: 350000 }) });
+    assert.equal(response.statusCode, 200);
+    const result = JSON.parse(response.body);
+    assert.equal(result.saved, true);
+    assert.equal(result.emailSent, true);
+    const row = calls.find(x => x.method === 'POST' && x.url.includes('/rest/v1/event_registrations'));
+    const mail = calls.find(x => x.url.includes('api.resend.com/emails'));
+    assert.equal(row.body.nik, good.nik);
+    assert.equal(mail.body.to[0], 'persatuanboxingbogor@gmail.com');
+    assert.doesNotMatch(mail.body.html, good.nik);
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    delete process.env.RESEND_API_KEY;
+    delete process.env.REGISTRATION_EMAIL_FROM;
+  }
 });
 
 test('register.js: aturan klien konsisten dengan server dan form tidak dikirim ganda', async () => {
