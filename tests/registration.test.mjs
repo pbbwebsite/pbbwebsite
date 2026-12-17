@@ -109,7 +109,7 @@ test('register.mjs: persists in Supabase and sends email notification', async ()
   globalThis.fetch = async (url, init) => {
     const body = init && init.body ? JSON.parse(init.body) : null;
     calls.push({ url: String(url), method: init && init.method, body });
-    if (String(url).endsWith('/data/content.json')) return { ok: true, json: async () => ({ site: { regOpen: true, regTitle: 'PBB Boxing Series', regDate: '2027-03-20', regFee: '350000', regCategories: 'Pelajar (SMP/SMA)\\nMahasiswa\\nUmum / Camp' } }) };
+    if (String(url).endsWith('/data/content.json')) return { ok: true, json: async () => ({ site: { regOpen: true, regTitle: 'PBB Boxing Series', regDate: '2027-03-20', regFee: '350000', regCategories: 'Pelajar (SMP/SMA)\nMahasiswa\nUmum / Camp' } }) };
     if (String(url).includes('/rest/v1/event_registrations') && init.method === 'POST') return { ok: true, json: async () => [{ id: 'row-1' }] };
     if (String(url).includes('/rest/v1/event_registrations') && init.method === 'PATCH') return { ok: true };
     if (String(url).includes('api.resend.com/emails')) return { ok: true, json: async () => ({ id: 'email-1' }) };
