@@ -58,7 +58,7 @@
       setMessage('Format kode harus seperti PBB-ABC123.', true);
       codeInput.focus(); return;
     }
-    if (!/^(?:\\+?62|0)8[0-9]{7,12}$/.test(whatsapp.replace(/[\\s-]/g, ''))) {
+    if (!/^(?:628[0-9]{7,12}|08[0-9]{7,12})$/.test(whatsapp.replace(/[^0-9]/g, ''))) {
       setMessage('Masukkan nomor WhatsApp yang digunakan saat mendaftar.', true);
       phoneInput.focus(); return;
     }
