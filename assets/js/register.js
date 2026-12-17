@@ -201,7 +201,7 @@
       const lines = [
         'Halo panitia PBB, saya mendaftar ' + cfg.title + ' (' + cfg.dateLabel + ').',
         'Kode pendaftaran: ' + ref, '',
-        'Nama lengkap: ' + d.name, 'NIK: ' + d.nik, 'Kategori: ' + d.category, 'Asal universitas/sekolah/camp: ' + d.origin,
+        'Nama lengkap: ' + d.name, 'Kategori: ' + d.category, 'Asal universitas/sekolah/camp: ' + d.origin,
         'Berat badan: ' + d.weight + ' kg', 'Jenis kelamin: ' + d.gender, 'Nomor WA: ' + d.whatsapp, 'Domisili kota: ' + d.city,
         'Rekor bertanding: ' + d.record, '',
         'Biaya registrasi ' + rupiah(cfg.fee) + ' via ' + cfg.payMethod + ' ' + cfg.payNumber + ' a.n. ' + cfg.payName + '.',
@@ -268,6 +268,14 @@
       finally {
         delete form.dataset.submitting;
         if (submit) { submit.disabled = false; submit.removeAttribute('aria-busy'); const t = submit.querySelector('.t'); if (t) t.textContent = 'Kirim pendaftaran'; }
+      }
+      if (!saved) {
+        if (status) {
+          status.textContent = 'Pendaftaran belum berhasil disimpan. Data Anda belum diterima. Periksa koneksi lalu coba kirim kembali.';
+          status.classList.add('visible');
+        }
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
       }
       try { sessionStorage.removeItem(DRAFT); } catch (err) { /* abaikan */ }
       showDone(d, ref, saved);
