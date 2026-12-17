@@ -79,7 +79,7 @@ test('register.mjs: validasi menerima data benar dan menolak data salah', async 
   assert.deepEqual(validate(good).problems, []);
   assert.equal(validate(good).d.weight, '62.5');
   assert.equal(validate(good).d.whatsapp, '081234567890');
-  for (const [k, v] of [['nik', '12345'], ['nik', '320101010101000a'], ['weight', '5'], ['weight', 'abc'], ['gender', 'Lainnya'], ['whatsapp', '12345'], ['name', 'A'], ['category', ''], ['ref', 'x']]) {
+  for (const [k, v] of [['nik', '12345'], ['nik', '320101010101000a'], ['weight', '5'], ['weight', 'abc'], ['gender', 'Lainnya'], ['whatsapp', '12345'], ['name', 'A'], ['category', ''], ['origin', '']]) {
     assert.ok(validate({ ...good, [k]: v }).problems.length > 0, `${k}=${v} harus ditolak`);
   }
 });
@@ -103,11 +103,13 @@ test('register.mjs: persists in Supabase and sends email notification', async ()
   process.env.RESEND_API_KEY = 'test-key';
   process.env.REGISTRATION_EMAIL_FROM = 'PBB <verified@example.com>';
   process.env.REGISTRATION_EMAIL_TO = 'acapa9780@gmail.com';
+  process.env.DEPLOY_URL = 'https://pbb.example';
   const calls = [];
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
     const body = init && init.body ? JSON.parse(init.body) : null;
     calls.push({ url: String(url), method: init && init.method, body });
+    if (String(url).endsWith('/data/content.json')) return { ok: true, json: async () => ({ site: { regOpen: true, regTitle: 'PBB Boxing Series', regDate: '2027-03-20', regFee: '350000', regCategories: 'Pelajar (SMP/SMA)\\nMahasiswa\\nUmum / Camp' } }) };
     if (String(url).includes('/rest/v1/event_registrations') && init.method === 'POST') return { ok: true, json: async () => [{ id: 'row-1' }] };
     if (String(url).includes('/rest/v1/event_registrations') && init.method === 'PATCH') return { ok: true };
     if (String(url).includes('api.resend.com/emails')) return { ok: true, json: async () => ({ id: 'email-1' }) };
@@ -132,6 +134,7 @@ test('register.mjs: persists in Supabase and sends email notification', async ()
     delete process.env.RESEND_API_KEY;
     delete process.env.REGISTRATION_EMAIL_FROM;
     delete process.env.REGISTRATION_EMAIL_TO;
+    delete process.env.DEPLOY_URL;
   }
 });
 
